@@ -1,0 +1,2 @@
+echo uvicorn >> requirements.txt
+echo pydantic >> requirements.txt
