@@ -1,3 +1,6 @@
-FastApi
-uvicorn 
+fastapi
+uvicorn
+sqlalchemy
+asyncpg
+redis
 pydantic
