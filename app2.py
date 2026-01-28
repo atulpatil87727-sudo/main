@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 import redis
 
 from database import get_db
@@ -29,6 +30,9 @@ class TransactionResponse(BaseModel):
     amount: int
     status: str
 
+# -------------------------
+# POST: Create Transaction
+# -------------------------
 @app.post("/transaction", response_model=TransactionResponse)
 async def create_transaction(
     data: TransactionCreate,
@@ -55,6 +59,18 @@ async def create_transaction(
 
     return transaction
 
+# -------------------------
+# GET: Fetch All Transactions
+# -------------------------
+@app.get("/transactions", response_model=list[TransactionResponse])
+async def get_transactions(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Transaction))
+    transactions = result.scalars().all()
+    return transactions
+
+# -------------------------
+# Health Check
+# -------------------------
 @app.get("/health")
 def health():
     return {"status": "OK"}
