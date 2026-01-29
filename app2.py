@@ -1,76 +1,59 @@
 from fastapi import FastAPI, Depends
-from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 import redis
 
 from database import get_db
 from models import Transaction
+from ml.rules_engine import apply_rules
+from ml.model import get_risk_score
 
-app = FastAPI(title="SentinelStream Fraud Detection")
+app = FastAPI(title="SentinelStream Fraud Detection - Week 3")
 
-# Redis connection (Memurai)
 redis_client = redis.Redis(
     host="127.0.0.1",
     port=6379,
     decode_responses=True
 )
 
-THRESHOLD = 10000
-
-# Request model
-class TransactionCreate(BaseModel):
-    user_id: str
-    amount: int
-
-# Response model
-class TransactionResponse(BaseModel):
-    id: int
-    user_id: str
-    amount: int
-    status: str
-
-# -------------------------
-# POST: Create Transaction
-# -------------------------
-@app.post("/transaction", response_model=TransactionResponse)
+@app.post("/transaction")
 async def create_transaction(
-    data: TransactionCreate,
+    user_id: str,
+    amount: int,
     db: AsyncSession = Depends(get_db)
 ):
-    # Check Redis cache
-    cached_status = redis_client.get(data.user_id)
+    # Rule Engine
+    rule_status = apply_rules(amount)
 
-    if cached_status:
-        status = cached_status
+    # ML Risk Score
+    risk_score = get_risk_score(amount)
+
+    # Final decision
+    if risk_score > 0.7 or rule_status == "SUSPICIOUS":
+        final_status = "HIGH_RISK"
     else:
-        status = "SUSPICIOUS" if data.amount > THRESHOLD else "NORMAL"
-        redis_client.setex(data.user_id, 60, status)  # cache for 60 seconds
+        final_status = "NORMAL"
+
+    # Cache risk in Redis
+    redis_client.setex(user_id, 60, final_status)
 
     transaction = Transaction(
-        user_id=data.user_id,
-        amount=data.amount,
-        status=status
+        user_id=user_id,
+        amount=amount,
+        status=final_status,
+        risk_score=risk_score
     )
 
     db.add(transaction)
     await db.commit()
     await db.refresh(transaction)
 
-    return transaction
+    return {
+        "user_id": user_id,
+        "amount": amount,
+        "status": final_status,
+        "risk_score": risk_score
+    }
 
-# -------------------------
-# GET: Fetch All Transactions
-# -------------------------
-@app.get("/transactions", response_model=list[TransactionResponse])
-async def get_transactions(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Transaction))
-    transactions = result.scalars().all()
-    return transactions
-
-# -------------------------
-# Health Check
-# -------------------------
 @app.get("/health")
 def health():
     return {"status": "OK"}

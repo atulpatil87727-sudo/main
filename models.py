@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, Float
 from database import Base
 
 class Transaction(Base):
@@ -8,3 +8,4 @@ class Transaction(Base):
     user_id = Column(String, index=True)
     amount = Column(Integer)
     status = Column(String)
+    risk_score = Column(Float)   # ✅ REQUIRED FOR WEEK 3

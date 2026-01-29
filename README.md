@@ -59,3 +59,24 @@ Extend the fraud detection backend by adding **PostgreSQL** for data storage and
 * Designed a relational data schema
 * Practiced real-world Git workflow
  
+ ## Week 3 – Intelligence Layer (ML & Rules)
+
+In Week 3, the project was extended with an intelligence layer for advanced fraud detection.
+
+### Implemented Features
+- Rule Engine for threshold-based fraud detection
+- Machine Learning integration using Isolation Forest
+- Real-time risk scoring (0.0 – 1.0)
+- Combined ML + Rule decision logic
+- PostgreSQL for permanent storage
+- Redis (Memurai) for caching fraud decisions
+
+### Technologies Used
+- FastAPI
+- PostgreSQL
+- Redis (Memurai)
+- SQLAlchemy AsyncIO
+- Scikit-learn (Isolation Forest)
+
+### Outcome
+The system can now detect suspicious transactions using both static rules and ML-based anomaly detection in real time.
