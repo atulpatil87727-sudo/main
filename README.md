@@ -80,3 +80,82 @@ In Week 3, the project was extended with an intelligence layer for advanced frau
 
 ### Outcome
 The system can now detect suspicious transactions using both static rules and ML-based anomaly detection in real time.
+
+# SentinelStream – Fraud Detection System (Week 4 – Final)
+
+## Overview
+SentinelStream is a production-style fraud detection system built using FastAPI.  
+It combines **rule-based validation** and **machine learning–based risk scoring** to detect suspicious financial transactions in real time.  
+
+The project is developed incrementally from **Week 1 to Week 4**, moving from basic APIs to a production-ready, containerized system.
+
+---
+
+## Architecture
+FastAPI (API Layer)  
+PostgreSQL (Persistent Transaction Ledger)  
+Redis (Caching & Rate Control)  
+Scikit-learn (ML Risk Scoring)  
+Docker & Docker Compose (Deployment)
+
+---
+
+## Tech Stack
+- FastAPI
+- PostgreSQL
+- Redis
+- SQLAlchemy (Async)
+- Scikit-learn
+- Docker
+- PyTest
+
+---
+
+## Features
+
+### Core Features (Week 1)
+- Transaction creation API
+- Secure transaction logging
+- Health check endpoint
+
+### Production Enhancements (Week 2)
+- Redis caching for faster access
+- Async PostgreSQL integration
+- Clean service-layer separation
+
+### Intelligence Layer (Week 3)
+- Rule Engine for fraud rules
+- Machine Learning risk scoring (Isolation Forest)
+- Risk score range: **0.0 – 1.0**
+- Combined decision logic (Rules + ML)
+
+### Finalization & Deployment (Week 4)
+- Dockerized application
+- Environment-based configuration (`.env`)
+- API authentication using headers
+- Automated testing with PyTest
+- Production-ready folder structure
+
+---
+
+## Fraud Detection Logic
+
+1. **Rule Engine**
+   - Example: High transaction amount triggers suspicion.
+   - Fast, deterministic checks.
+
+2. **ML Risk Scoring**
+   - Pre-trained Isolation Forest model.
+   - Returns a probability-like risk score between **0.0 and 1.0**.
+
+3. **Final Decision**
+   - If rule = `SUSPICIOUS` OR risk score > `0.7`
+   - Transaction is marked as `HIGH_RISK`
+   - Otherwise `NORMAL`
+
+---
+
+## API Security
+All protected endpoints require an API key.
+
+ 

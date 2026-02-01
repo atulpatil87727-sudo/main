@@ -7,3 +7,6 @@ pydantic
 redis
 scikit-learn
 joblib
+python-dotenv
+pytest
+httpx
